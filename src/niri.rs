@@ -201,6 +201,7 @@ use crate::utils::{
 };
 use crate::window::mapped::{MappedId, WindowCastRenderElements};
 use crate::window::{InitialConfigureState, Mapped, ResolvedWindowRules, Unmapped, WindowRef};
+use crate::zoom::{OutputZoom, ZoomedRenderElement};
 
 const CLEAR_COLOR_LOCKED: [f32; 4] = [0.3, 0.1, 0.1, 1.];
 
@@ -438,6 +439,7 @@ pub struct Niri {
     /// resolution mice.
     pub notified_activity_this_iteration: bool,
     pub pointer_inside_hot_corner: bool,
+    pub zoom_pan_active: bool,
     pub pointer_constraint_position_hint: Option<Point<f64, Logical>>,
     pub tablet_cursor_location: Option<Point<f64, Logical>>,
     pub gesture_swipe_3f_cumulative: Option<(f64, f64)>,
@@ -566,6 +568,7 @@ pub struct OutputState {
     screen_transition: Option<ScreenTransition>,
     /// Damage tracker used for the debug damage visualization.
     pub debug_damage_tracker: OutputDamageTracker,
+    pub zoom: OutputZoom,
 }
 
 #[derive(Debug, Default)]
@@ -3119,6 +3122,7 @@ impl Niri {
             pointer_inactivity_timer_got_reset: false,
             notified_activity_this_iteration: false,
             pointer_inside_hot_corner: false,
+            zoom_pan_active: false,
             pointer_constraint_position_hint: None,
             tablet_cursor_location: None,
             gesture_swipe_3f_cumulative: None,
@@ -3428,6 +3432,7 @@ impl Niri {
             lock_color_buffer: SolidColorBuffer::new(size, CLEAR_COLOR_LOCKED),
             screen_transition: None,
             debug_damage_tracker: OutputDamageTracker::from_output(&output),
+            zoom: OutputZoom::default(),
         };
         let rv = self.output_state.insert(output.clone(), state);
         assert!(rv.is_none(), "output was already tracked");
@@ -4860,6 +4865,66 @@ impl Niri {
         elements
     }
 
+    fn cursor_location(&self) -> Point<f64, Logical> {
+        self.tablet_cursor_location
+            .unwrap_or_else(|| self.seat.get_pointer().unwrap().current_location())
+    }
+
+    pub fn change_zoom_under_cursor(
+        &mut self,
+        f: impl FnOnce(&mut OutputZoom, Size<f64, Logical>, Option<Point<f64, Logical>>) -> bool,
+    ) {
+        let Some((output, pos)) = self.output_under(self.cursor_location()) else {
+            return;
+        };
+        let output = output.clone();
+        let size = output_size(&output);
+        let state = self.output_state.get_mut(&output).unwrap();
+        if f(&mut state.zoom, size, Some(pos)) {
+            self.queue_redraw(&output);
+        }
+    }
+
+    fn update_output_zoom(&mut self, output: &Output) {
+        let state = self.output_state.get(output).unwrap();
+        if !state.zoom.is_active() {
+            return;
+        }
+
+        let pos = self.cursor_location();
+        let local = self.global_space.output_geometry(output).and_then(|geo| {
+            let geo = geo.to_f64();
+            geo.contains(pos).then(|| pos - geo.loc)
+        });
+        let size = output_size(output);
+        let panning = self.zoom_pan_active;
+
+        let state = self.output_state.get_mut(output).unwrap();
+        state.zoom.update_pointer(size, local, panning);
+    }
+
+    /// Only for the elements displayed on the monitor, not for screenshots or screencasts.
+    pub fn apply_output_zoom<R: NiriRenderer>(
+        &self,
+        output: &Output,
+        elements: &mut Vec<OutputRenderElements<R>>,
+    ) {
+        let zoom = &self.output_state.get(output).unwrap().zoom;
+        if !zoom.is_active() {
+            return;
+        }
+
+        let _span = tracy_client::span!("Niri::apply_output_zoom");
+
+        let size = output_size(output);
+        let scale = Scale::from(output.current_scale().fractional_scale());
+        *elements = mem::take(elements)
+            .into_iter()
+            .filter_map(|elem| zoom.apply(elem, size, scale))
+            .map(OutputRenderElements::from)
+            .collect();
+    }
+
     pub fn render<R: NiriRenderer>(
         &self,
         mut ctx: RenderCtx<R>,
@@ -5366,6 +5431,8 @@ impl Niri {
 
         let mut res = RenderResult::Skipped;
         if monitors_active {
+            self.update_output_zoom(output);
+
             let state = self.output_state.get_mut(output).unwrap();
             state.unfinished_animations_remain = self.layout.are_animations_ongoing(Some(output));
             state.unfinished_animations_remain |=
@@ -8189,5 +8256,7 @@ niri_render_elements! {
         Texture = PrimaryGpuTextureRenderElement,
         // Used for the CPU-rendered panels.
         RelocatedMemoryBuffer = RelocateRenderElement<MemoryRenderBufferRenderElement<R>>,
+        // Used for the output zoom.
+        Zoomed = ZoomedRenderElement<OutputRenderElements<R>>,
     }
 }

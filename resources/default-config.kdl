@@ -545,6 +545,17 @@ binds {
     Mod+Ctrl+Shift+WheelScrollDown { move-column-right; }
     Mod+Ctrl+Shift+WheelScrollUp   { move-column-left; }
 
+    // Desktop zoom (magnifier) for the monitor under the cursor.
+    // The view follows the cursor when it pushes against the screen edges.
+    // Hold Mod+Alt+Z and move the mouse to pan the zoomed view.
+    Mod+Alt+WheelScrollUp   { zoom-in; }
+    Mod+Alt+WheelScrollDown { zoom-out; }
+    Mod+Alt+0 { zoom-reset; }
+    Mod+Alt+Z {
+        press { zoom-pan-start; }
+        release { zoom-pan-stop; }
+    }
+
     // Similarly, you can bind touchpad scroll "ticks".
     // Touchpad scrolling is continuous, so for these binds it is split into
     // discrete intervals.

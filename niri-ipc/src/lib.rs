@@ -1205,6 +1205,20 @@ pub enum Action {
     OpenOverview {},
     /// Close the Overview.
     CloseOverview {},
+    /// Zoom in (magnify) the output under the cursor.
+    ///
+    /// Zooming keeps the point under the cursor in place.
+    ZoomIn {},
+    /// Zoom out the output under the cursor.
+    ZoomOut {},
+    /// Reset the zoom of the output under the cursor.
+    ZoomReset {},
+    /// Start panning the zoomed view with pointer movement.
+    ///
+    /// Bind this to the `press` section and `zoom-pan-stop` to the `release` section of a key.
+    ZoomPanStart {},
+    /// Stop panning the zoomed view with pointer movement.
+    ZoomPanStop {},
     /// Toggle urgent status of a window.
     ToggleWindowUrgent {
         /// Id of the window to toggle urgent.

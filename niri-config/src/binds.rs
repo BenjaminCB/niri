@@ -550,6 +550,11 @@ pub enum Action {
     ToggleOverview,
     OpenOverview,
     CloseOverview,
+    ZoomIn,
+    ZoomOut,
+    ZoomReset,
+    ZoomPanStart,
+    ZoomPanStop,
     #[knuffel(skip)]
     ToggleWindowUrgent(u64),
     #[knuffel(skip)]
@@ -968,6 +973,11 @@ impl From<niri_ipc::Action> for Action {
             niri_ipc::Action::ToggleOverview {} => Self::ToggleOverview,
             niri_ipc::Action::OpenOverview {} => Self::OpenOverview,
             niri_ipc::Action::CloseOverview {} => Self::CloseOverview,
+            niri_ipc::Action::ZoomIn {} => Self::ZoomIn,
+            niri_ipc::Action::ZoomOut {} => Self::ZoomOut,
+            niri_ipc::Action::ZoomReset {} => Self::ZoomReset,
+            niri_ipc::Action::ZoomPanStart {} => Self::ZoomPanStart,
+            niri_ipc::Action::ZoomPanStop {} => Self::ZoomPanStop,
             niri_ipc::Action::ToggleWindowUrgent { id } => Self::ToggleWindowUrgent(id),
             niri_ipc::Action::SetWindowUrgent { id } => Self::SetWindowUrgent(id),
             niri_ipc::Action::UnsetWindowUrgent { id } => Self::UnsetWindowUrgent(id),

@@ -51,4 +51,31 @@ If you're shipping niri and would like to make it work better for screen readers
 
 ## Desktop zoom
 
-There's no built-in zoom yet, but you can use third-party utilities like [wooz](https://github.com/negrel/wooz).
+<sup>Since: next release</sup> Niri has a built-in desktop zoom (magnifier).
+It magnifies the live screen contents on every frame, so videos, animations and everything else keep updating while zoomed in.
+
+Zoom is controlled with the following actions, which apply to the monitor under the cursor:
+
+- `zoom-in` and `zoom-out` change the magnification, keeping the point under the cursor in place;
+- `zoom-reset` turns the zoom off;
+- `zoom-pan-start` and `zoom-pan-stop` start and stop panning: while panning, moving the mouse scrolls the zoomed view and the cursor stays in place on screen.
+
+When not panning, the zoomed view follows the cursor whenever it pushes against the edges of the screen.
+
+Here are the binds from the default config:
+
+```kdl
+binds {
+    Mod+Alt+WheelScrollUp   { zoom-in; }
+    Mod+Alt+WheelScrollDown { zoom-out; }
+    Mod+Alt+0 { zoom-reset; }
+
+    // Hold Mod+Alt+Z and move the mouse to pan the zoomed view.
+    Mod+Alt+Z {
+        press { zoom-pan-start; }
+        release { zoom-pan-stop; }
+    }
+}
+```
+
+The zoom only affects what's shown on the monitor; screenshots and screencasts show the regular, unzoomed screen.

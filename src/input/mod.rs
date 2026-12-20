@@ -2783,6 +2783,24 @@ impl State {
                     self.niri.queue_redraw_all();
                 }
             }
+            Action::ZoomIn => {
+                self.niri
+                    .change_zoom_under_cursor(|zoom, size, pos| zoom.zoom_in(size, pos));
+            }
+            Action::ZoomOut => {
+                self.niri
+                    .change_zoom_under_cursor(|zoom, size, pos| zoom.zoom_out(size, pos));
+            }
+            Action::ZoomReset => {
+                self.niri
+                    .change_zoom_under_cursor(|zoom, size, pos| zoom.set_level(1., size, pos));
+            }
+            Action::ZoomPanStart => {
+                self.niri.zoom_pan_active = true;
+            }
+            Action::ZoomPanStop => {
+                self.niri.zoom_pan_active = false;
+            }
             Action::ToggleWindowUrgent(id) => {
                 let window = self
                     .niri

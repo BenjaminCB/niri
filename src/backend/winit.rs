@@ -339,6 +339,9 @@ impl Winit {
         };
         let mut elements = niri.render_to_vec(ctx, output, true);
 
+        // Magnify the elements if the output is zoomed in.
+        niri.apply_output_zoom(output, &mut elements);
+
         // Visualize the damage, if enabled.
         if niri.debug_draw_damage {
             let output_state = niri.output_state.get_mut(output).unwrap();
