@@ -62,6 +62,8 @@ Zoom is controlled with the following actions, which apply to the monitor under 
 
 When not panning, the zoomed view follows the cursor whenever it pushes against the edges of the screen.
 
+Zoom changes are animated; the animation can be configured or turned off with the [`zoom` animation](./Configuration:-Animations.md#zoom).
+
 Here are the binds from the default config:
 
 ```kdl

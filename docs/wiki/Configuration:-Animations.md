@@ -62,6 +62,10 @@ animations {
     recent-windows-close {
         spring damping-ratio=1.0 stiffness=800 epsilon=0.001
     }
+
+    zoom {
+        spring damping-ratio=1.0 stiffness=800 epsilon=0.0001
+    }
 }
 ```
 
@@ -436,6 +440,20 @@ The close fade-out animation of the recent windows switcher.
 animations {
     recent-windows-close {
         spring damping-ratio=1.0 stiffness=800 epsilon=0.001
+    }
+}
+```
+
+#### `zoom`
+
+<sup>Since: next release</sup>
+
+The zoom level change animation of the [desktop zoom](./Accessibility.md#desktop-zoom).
+
+```kdl
+animations {
+    zoom {
+        spring damping-ratio=1.0 stiffness=800 epsilon=0.0001
     }
 }
 ```

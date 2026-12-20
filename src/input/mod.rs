@@ -2785,15 +2785,21 @@ impl State {
             }
             Action::ZoomIn => {
                 self.niri
-                    .change_zoom_under_cursor(|zoom, size, pos| zoom.zoom_in(size, pos));
+                    .change_zoom_under_cursor(|zoom, size, pos, clock, config| {
+                        zoom.zoom_in(size, pos, clock, config)
+                    });
             }
             Action::ZoomOut => {
                 self.niri
-                    .change_zoom_under_cursor(|zoom, size, pos| zoom.zoom_out(size, pos));
+                    .change_zoom_under_cursor(|zoom, size, pos, clock, config| {
+                        zoom.zoom_out(size, pos, clock, config)
+                    });
             }
             Action::ZoomReset => {
                 self.niri
-                    .change_zoom_under_cursor(|zoom, size, pos| zoom.set_level(1., size, pos));
+                    .change_zoom_under_cursor(|zoom, size, pos, clock, config| {
+                        zoom.animate_level(1., size, pos, clock, config)
+                    });
             }
             Action::ZoomPanStart => {
                 self.niri.zoom_pan_active = true;

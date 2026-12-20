@@ -4872,22 +4872,29 @@ impl Niri {
 
     pub fn change_zoom_under_cursor(
         &mut self,
-        f: impl FnOnce(&mut OutputZoom, Size<f64, Logical>, Option<Point<f64, Logical>>) -> bool,
+        f: impl FnOnce(
+            &mut OutputZoom,
+            Size<f64, Logical>,
+            Option<Point<f64, Logical>>,
+            &Clock,
+            niri_config::Animation,
+        ) -> bool,
     ) {
         let Some((output, pos)) = self.output_under(self.cursor_location()) else {
             return;
         };
         let output = output.clone();
         let size = output_size(&output);
+        let config = self.config.borrow().animations.zoom.0;
         let state = self.output_state.get_mut(&output).unwrap();
-        if f(&mut state.zoom, size, Some(pos)) {
+        if f(&mut state.zoom, size, Some(pos), &self.clock, config) {
             self.queue_redraw(&output);
         }
     }
 
     fn update_output_zoom(&mut self, output: &Output) {
         let state = self.output_state.get(output).unwrap();
-        if !state.zoom.is_active() {
+        if !state.zoom.needs_update() {
             return;
         }
 
@@ -4900,6 +4907,7 @@ impl Niri {
         let panning = self.zoom_pan_active;
 
         let state = self.output_state.get_mut(output).unwrap();
+        state.zoom.advance_animations(size, local);
         state.zoom.update_pointer(size, local, panning);
     }
 
@@ -5441,6 +5449,7 @@ impl Niri {
             state.unfinished_animations_remain |= self.screenshot_ui.are_animations_ongoing();
             state.unfinished_animations_remain |= self.window_mru_ui.are_animations_ongoing();
             state.unfinished_animations_remain |= state.screen_transition.is_some();
+            state.unfinished_animations_remain |= state.zoom.are_animations_ongoing();
 
             // Also keep redrawing if the current cursor is animated.
             state.unfinished_animations_remain |= self
