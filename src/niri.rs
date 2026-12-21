@@ -440,6 +440,8 @@ pub struct Niri {
     pub notified_activity_this_iteration: bool,
     pub pointer_inside_hot_corner: bool,
     pub zoom_pan_active: bool,
+    /// Zoom level at the start of an ongoing touchpad pinch zoom gesture.
+    pub zoom_pinch_start_level: Option<f64>,
     pub pointer_constraint_position_hint: Option<Point<f64, Logical>>,
     pub tablet_cursor_location: Option<Point<f64, Logical>>,
     pub gesture_swipe_3f_cumulative: Option<(f64, f64)>,
@@ -3123,6 +3125,7 @@ impl Niri {
             notified_activity_this_iteration: false,
             pointer_inside_hot_corner: false,
             zoom_pan_active: false,
+            zoom_pinch_start_level: None,
             pointer_constraint_position_hint: None,
             tablet_cursor_location: None,
             gesture_swipe_3f_cumulative: None,

@@ -60,6 +60,8 @@ Zoom is controlled with the following actions, which apply to the monitor under 
 - `zoom-reset` turns the zoom off;
 - `zoom-pan-start` and `zoom-pan-stop` start and stop panning: while panning, moving the mouse scrolls the zoomed view and the cursor stays in place on screen.
 
+On a touchpad, you can also pinch while holding the Mod key to smoothly zoom in and out around the cursor.
+
 When not panning, the zoomed view follows the cursor whenever it pushes against the edges of the screen.
 
 Zoom changes are animated; the animation can be configured or turned off with the [`zoom` animation](./Configuration:-Animations.md#zoom).
@@ -68,8 +70,10 @@ Here are the binds from the default config:
 
 ```kdl
 binds {
-    Mod+Alt+WheelScrollUp   { zoom-in; }
-    Mod+Alt+WheelScrollDown { zoom-out; }
+    Mod+Alt+WheelScrollUp      { zoom-in; }
+    Mod+Alt+WheelScrollDown    { zoom-out; }
+    Mod+Alt+TouchpadScrollUp   { zoom-in; }
+    Mod+Alt+TouchpadScrollDown { zoom-out; }
     Mod+Alt+0 { zoom-reset; }
 
     // Hold Mod+Alt+Z and move the mouse to pan the zoomed view.

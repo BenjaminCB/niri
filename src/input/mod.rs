@@ -4863,6 +4863,23 @@ impl State {
     fn on_gesture_pinch_begin<I: InputBackend>(&mut self, event: I::GesturePinchBeginEvent) {
         self.niri.cancel_interrupted_release_binds();
 
+        // Pinching while holding Mod zooms the output under the cursor.
+        let mod_key = self.backend.mod_key(&self.niri.config.borrow());
+        let mods = self.niri.seat.get_keyboard().unwrap().modifier_state();
+        if modifiers_from_state(mods).contains(mod_key.to_modifiers()) {
+            let mut start_level = None;
+            self.niri.change_zoom_under_cursor(|zoom, _, _, _, _| {
+                start_level = Some(zoom.level());
+                false
+            });
+            if start_level.is_some() {
+                self.niri.zoom_pinch_start_level = start_level;
+
+                // We handled this event.
+                return;
+            }
+        }
+
         let serial = SERIAL_COUNTER.next_serial();
         let pointer = self.niri.seat.get_pointer().unwrap();
 
@@ -4881,6 +4898,16 @@ impl State {
     }
 
     fn on_gesture_pinch_update<I: InputBackend>(&mut self, event: I::GesturePinchUpdateEvent) {
+        if let Some(start_level) = self.niri.zoom_pinch_start_level {
+            // The scale is relative to the start of the gesture.
+            let level = start_level * event.scale();
+            self.niri
+                .change_zoom_under_cursor(|zoom, size, pos, _, _| zoom.set_level(level, size, pos));
+
+            // We handled this event.
+            return;
+        }
+
         let pointer = self.niri.seat.get_pointer().unwrap();
 
         if self.update_pointer_contents() {
@@ -4916,6 +4943,11 @@ impl State {
     }
 
     fn on_gesture_pinch_end<I: InputBackend>(&mut self, event: I::GesturePinchEndEvent) {
+        if self.niri.zoom_pinch_start_level.take().is_some() {
+            // We handled this event.
+            return;
+        }
+
         let serial = SERIAL_COUNTER.next_serial();
         let pointer = self.niri.seat.get_pointer().unwrap();
 

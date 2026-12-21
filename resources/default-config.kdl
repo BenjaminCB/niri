@@ -548,8 +548,11 @@ binds {
     // Desktop zoom (magnifier) for the monitor under the cursor.
     // The view follows the cursor when it pushes against the screen edges.
     // Hold Mod+Alt+Z and move the mouse to pan the zoomed view.
-    Mod+Alt+WheelScrollUp   { zoom-in; }
-    Mod+Alt+WheelScrollDown { zoom-out; }
+    // You can also pinch on the touchpad while holding Mod to zoom.
+    Mod+Alt+WheelScrollUp      { zoom-in; }
+    Mod+Alt+WheelScrollDown    { zoom-out; }
+    Mod+Alt+TouchpadScrollUp   { zoom-in; }
+    Mod+Alt+TouchpadScrollDown { zoom-out; }
     Mod+Alt+0 { zoom-reset; }
     Mod+Alt+Z {
         press { zoom-pan-start; }
